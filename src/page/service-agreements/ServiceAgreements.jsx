@@ -17,7 +17,8 @@ import {
 
 import Header from "../../Components/Header";
 import AdminSideNavbar from "../../Components/AdminSideNavbar";
-
+import useModulePermissions from "../../hooks/useModulePermissions";
+import { PERMISSION_MODULES } from "../../constants/permissionConstants";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { getClients } from "../../actions/clientActions";
@@ -132,7 +133,11 @@ const ServiceAgreements = () => {
       dispatch(getLocationByClient(filters.client_id));
     }
   }, [dispatch, filters.client_id]);
-
+const {
+  canViewClientFilter,
+  canViewLocationFilter,
+  canViewSalePrice,
+} = useModulePermissions(PERMISSION_MODULES.SERVICE_AGREEMENTS);
   // CLIENT CHANGE
   const handleClientChange = (e) => {
     const { value } = e.target;
@@ -159,7 +164,9 @@ const ServiceAgreements = () => {
 
     setSelectedLocation(value);
   };
-
+  const showAnnualSalePrice = canViewSalePrice;
+//const showAnnualSalePrice =
+  //(access?.includes(user_type) || client_type !== "User") && user_type !== "IDR Employee";
   // SEARCH
   const handleSearch = () => {
     setFiltersApplied(true);
@@ -289,7 +296,19 @@ const ServiceAgreements = () => {
 
     return "↕";
   };
+const isClientEmployee = clientAccess?.includes(client_type);
 
+const locationOptions = isClientEmployee
+  ? [...(userLocations || [])].sort((a, b) => {
+      const addressA =
+        `${a.address_line_one} ${a.address_line_two}`.toLowerCase();
+
+      const addressB =
+        `${b.address_line_one} ${b.address_line_two}`.toLowerCase();
+
+      return addressA.localeCompare(addressB);
+    })
+  : locations || [];
   return (
     <>
       <Header />
@@ -343,9 +362,10 @@ const ServiceAgreements = () => {
             </div>
 
             {/* ADMIN FILTERS */}
-            {user_type !== "Client Employee" && (
+
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
                 {/* CLIENT */}
+                {canViewClientFilter && (
                 <div>
                   <label className="block text-sm font-semibold text-[#1E1B4B] mb-2">
                     Client
@@ -369,8 +389,10 @@ const ServiceAgreements = () => {
                     </select>
                   </div>
                 </div>
-
+                )}
                 {/* LOCATION */}
+               {(canViewLocationFilter ||
+  (isClientEmployee && userLocations?.length > 0)) && (
                 <div>
                   <label className="block text-sm font-semibold text-[#1E1B4B] mb-2">
                     Location
@@ -394,7 +416,7 @@ const ServiceAgreements = () => {
                     >
                       <option value="">Select Location</option>
 
-                      {locations?.map((location) => (
+                     {locationOptions.map((location) => (
                         <option
                           key={location?.location_id}
                           value={location?.location_id}
@@ -405,7 +427,7 @@ const ServiceAgreements = () => {
                       ))}
                     </select>
                   </div>
-                </div>
+                </div>)}
                 {/* Customer pays */}
                 <div>
                   <label className="block text-sm font-semibold text-[#1E1B4B] mb-2">
@@ -453,81 +475,11 @@ to-[#4338CA] text-white font-semibold shadow-md hover:shadow-lg transition-all d
                   </button>
                 </div>
               </div>
-            )}
-
-            {/* CLIENT EMPLOYEE FILTER */}
-            {clientAccess?.includes(client_type) &&
-              userLocations?.length > 0 && (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                  {/* LOCATION */}
-                  <div>
-                    <label className="block text-sm font-semibold text-[#1E1B4B] mb-2">
-                      Location
-                    </label>
-
-                    <div className="relative">
-                      <MdLocationOn className="absolute top-4 left-4 text-indigo-400 text-xl" />
-
-                      <select
-                        value={filters.location_id}
-                        onChange={handleLocationChange}
-                        className="w-full pl-12 pr-4 py-3 rounded-2xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400 transition-all duration-300"
-                      >
-                        <option value="">Select Location</option>
-
-                        {[...userLocations]
-                          .sort((a, b) => {
-                            const addressA =
-                              `${a.address_line_one} ${a.address_line_two}`.toLowerCase();
-
-                            const addressB =
-                              `${b.address_line_one} ${b.address_line_two}`.toLowerCase();
-
-                            return addressA.localeCompare(addressB);
-                          })
-                          .map((location) => (
-                            <option
-                              key={location.location_id}
-                              value={location.location_id}
-                            >
-                              {location.address_line_one}{" "}
-                              {location.address_line_two}
-                            </option>
-                          ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* SEARCH */}
-                  <div className="flex items-end">
-                    <button
-                      type="button"
-                      onClick={handleSearch}
-                      className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-[#1E1B4B]
-                      via-[#312E81]to-[#4338CA] text-white font-semibold shadow-md hover:shadow-lg transition-all duration-300"
-                    >
-                      <MdSearch size={20} />
-                      Search
-                    </button>
-                  </div>
-
-                  {/* RESET */}
-                  <div className="flex items-end">
-                    <button
-                      type="button"
-                      onClick={handleReset}
-                      className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gray-200 text-gray-700 font-semibold hover:bg-gray-300 transition-all duration-300"
-                    >
-                      <MdRefresh size={20} />
-                      Reset
-                    </button>
-                  </div>
-                </div>
-              )}
           </div>
 
-          {/* TOTAL CARD */}
-          {access.includes(user_type) && client_type !== "User" && (
+          {/* TOTAL CARD **** {access.includes(user_type) && client_type !== "User" && (*/}
+          
+            {showAnnualSalePrice && (
             <div className="mb-6">
               <div className="bg-white rounded-[28px] shadow-lg border border-gray-100 p-6 w-fit">
                 <p className="text-sm text-gray-500 mb-2">
@@ -600,7 +552,7 @@ to-[#4338CA] text-white font-semibold shadow-md hover:shadow-lg transition-all d
                       Customer Pays
                     </th>
                     {/* PRICE */}
-                    {(access.includes(user_type) || client_type !== "User") && (
+                     {showAnnualSalePrice && (
                       <th
                         onClick={() => handleSort("price")}
                         className="px-4 py-4 text-left text-xs uppercase tracking-wider font-bold text-indigo-600 cursor-pointer whitespace-nowrap"
@@ -661,12 +613,13 @@ to-[#4338CA] text-white font-semibold shadow-md hover:shadow-lg transition-all d
                         <td className="px-4 py-4 text-sm text-gray-600">
                           {agreement?.customer_pays}
                         </td>
-                        {user_type !== "IDR Employee" &&
-                          client_type !== "User" && (
+                        {showAnnualSalePrice && (
+                         
                             <td className="px-4 py-4 text-sm text-gray-600 whitespace-nowrap">
                               {formatCurrency(agreement.price)}
                             </td>
-                          )}
+                          
+                        )}
 
                         {/* ACTION */}
                         <td className="px-4 py-4">

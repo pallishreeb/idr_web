@@ -45,7 +45,8 @@ import {
   MdSave,
   MdEditDocument,
 } from "react-icons/md";
-
+import useModulePermissions from "../../hooks/useModulePermissions";
+import { PERMISSION_MODULES } from "../../constants/permissionConstants";
 const EditServiceAgreement =
   () => {
     const dispatch =
@@ -234,7 +235,9 @@ const EditServiceAgreement =
       dispatch,
       agreementId,
     ]);
-
+const { canViewSalePrice } = useModulePermissions(
+  PERMISSION_MODULES.SERVICE_AGREEMENTS
+);
     // CHANGE HANDLER
     const handleChange =
       (e) => {
@@ -768,10 +771,7 @@ to-[#4338CA]" />
                       </div>
 
                       {/* PRICE */}
-                      {user_type !==
-                        "IDR Employee" &&
-                        client_type !==
-                          "User" && (
+                      {canViewSalePrice && (
                           <div>
                             <label
                               className={

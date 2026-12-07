@@ -28,6 +28,8 @@ import Header from "../../Components/Header";
 
 import AdminSideNavbar from "../../Components/AdminSideNavbar";
 import { getAllUserTypes } from "../../actions/permissionAction";
+import usePermission from "../../hooks/usePermission";
+import { PERMISSION_MODULES } from "../../constants/permissionConstants";
 const EditIDREmployeePage = () => {
   const {
     employeeId,
@@ -142,7 +144,12 @@ useEffect(() => {
   }, [
     idrEmployeeDetails,
   ]);
+const { can } = usePermission();
 
+const canUpdateEmployee = can(
+  PERMISSION_MODULES.IDR_EMPLOYEES,
+  "Update"
+);
   const handleChange =
     (e) => {
       const {
@@ -234,8 +241,8 @@ useEffect(() => {
                     rounded-3xl
                     bg-gradient-to-r
                    from-[#1E1B4B]
-via-[#312E81]
-to-[#4338CA]
+                    via-[#312E81]
+                    to-[#4338CA]
                     text-white
                     flex
                     items-center
@@ -559,6 +566,7 @@ to-[#4338CA]
                   </button>
 
                   {/* SAVE */}
+                  {canUpdateEmployee && (
                   <button
                     type="submit"
                     className="
@@ -571,8 +579,8 @@ to-[#4338CA]
                       rounded-2xl
                       bg-gradient-to-r
                       from-[#1E1B4B]
-via-[#312E81]
-to-[#4338CA]
+                      via-[#312E81]
+                      to-[#4338CA]
                       text-white
                       font-semibold
                       shadow-md
@@ -587,6 +595,7 @@ to-[#4338CA]
                       ? "Saving..."
                       : "Save Employee"}
                   </button>
+                  )}
                 </div>
               </form>
             )}

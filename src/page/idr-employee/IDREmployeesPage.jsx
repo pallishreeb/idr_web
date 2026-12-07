@@ -36,7 +36,8 @@ import {
 import Header from "../../Components/Header";
 
 import AdminSideNavbar from "../../Components/AdminSideNavbar";
-
+import usePermission from "../../hooks/usePermission";
+import { PERMISSION_MODULES } from "../../constants/permissionConstants";
 const IDREmployeesPage = () => {
   const dispatch =
     useDispatch();
@@ -79,7 +80,12 @@ const IDREmployeesPage = () => {
       fetchIDREmployees(),
     );
   }, [dispatch]);
+  const { can } = usePermission();
 
+  const canCreateEmployee = can(
+    PERMISSION_MODULES.IDR_EMPLOYEES,
+    "Create"
+  );
   const handleDelete =
     (
       employeeId,
@@ -278,6 +284,7 @@ to-[#4338CA]
                 </div>
 
                 {/* ADD BUTTON */}
+                {canCreateEmployee && (
                 <button
                   onClick={
                     handleAdd
@@ -301,6 +308,7 @@ to-[#4338CA]
                 >
                   Add Employee
                 </button>
+                )}
               </div>
             </div>
           </div>

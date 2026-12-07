@@ -430,14 +430,38 @@ to-[#4338CA]" />
       </button>
     </div>
   );
+// const hasMenuPermission = (item) => {
+//   // Preserve role restrictions for menu items
+//   // that do not use database permissions.
+//   if (!item.permission) {
+//     return item.roles?.includes(user_type);
+//   }
+
+//   // Database permission controls visibility.
+//   return can(item.permission, "Can View");
+// };
+
 const hasMenuPermission = (item) => {
-  // Preserve role restrictions for menu items
-  // that do not use database permissions.
+  // Subcontractor-specific menus must remain restricted
+  // to the Subcontractor user type.
+  if (
+    [
+      PERMISSION_MODULES.SUBCONTRACTORS,
+      PERMISSION_MODULES.SUBCONTRACTOR_USERS,
+    ].includes(item.permission)
+  ) {
+    return (
+      item.roles?.includes(user_type) &&
+      can(item.permission, "Can View")
+    );
+  }
+
+  // Preserve role restrictions for menus without DB permissions.
   if (!item.permission) {
     return item.roles?.includes(user_type);
   }
 
-  // Database permission controls visibility.
+  // Other menus are controlled by database permissions.
   return can(item.permission, "Can View");
 };
 
