@@ -23,6 +23,7 @@ import {
 
 import {
   uploadSubcontractorDocument,
+  getSubcontractorInfoById,
 } from "../../actions/subContractorAction";
 
 import {
@@ -181,6 +182,19 @@ const UploadDocumentsForm =
 
           setPreview(
             null,
+          );
+
+          // clear file input so same file can be picked again
+          e.target.reset();
+
+          // refresh documents list without page reload
+          dispatch(
+            getSubcontractorInfoById(id, true),
+          );
+        } catch (error) {
+          console.error(
+            "Upload error:",
+            error,
           );
         } finally {
           setLoading(
@@ -537,6 +551,28 @@ to-[#4338CA] text-white font-medium shadow-md hover:shadow-lg hover:scale-[1.02]
                   />
                 </label>
               </div>
+
+              {/* SELECTED FILE NAME */}
+              {file && (
+                <div className="flex items-center gap-3 bg-indigo-50 p-4 rounded-2xl border border-indigo-100">
+                  {file.type ===
+                  "application/pdf" ? (
+                    <FaFilePdf className="text-2xl text-red-500 shrink-0" />
+                  ) : (
+                    <MdDescription className="text-2xl text-indigo-500 shrink-0" />
+                  )}
+
+                  <div className="min-w-0">
+                    <p className="text-xs text-gray-500">
+                      Selected File
+                    </p>
+
+                    <p className="font-medium text-[#1E1B4B] break-all">
+                      {file.name}
+                    </p>
+                  </div>
+                </div>
+              )}
 
               {/* PREVIEW */}
               {preview && (

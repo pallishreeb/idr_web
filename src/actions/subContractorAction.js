@@ -334,7 +334,12 @@ export const uploadSubcontractorDocument = (formData) => {
         },
       });
 
-      toast.success("Document uploaded successfully");
+      const fileName = formData.get("image")?.name;
+      toast.success(
+        fileName
+          ? `${fileName} uploaded successfully`
+          : "Document uploaded successfully",
+      );
     } catch (error) {
       toast.error(error?.response?.data?.message || "Upload failed");
       throw error;
@@ -344,9 +349,10 @@ export const uploadSubcontractorDocument = (formData) => {
 
 // subContractorAction.js
 
-export const getSubcontractorInfoById = (subcontractorId) => {
+// silent = true -> refresh data without showing the page loader
+export const getSubcontractorInfoById = (subcontractorId, silent = false) => {
   return async (dispatch) => {
-    dispatch(getSubcontractorDetailsStart());
+    if (!silent) dispatch(getSubcontractorDetailsStart());
 
     try {
       const response = await axios.get(
