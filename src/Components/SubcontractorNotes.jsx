@@ -55,15 +55,18 @@ const SubcontractorNotes =
       useState(null);
 
     const {
+      user_id,
       user_type,
+      first_name,
+      last_name,
     } = useSelector((state) => state.user.user);
+
+    // same format AddSubcontractorModal saves in created_by
+    const fullName = `${first_name || ""} ${last_name || ""}`;
 
     const { access } = useSelector((state) => state.user);
 
-    // only Admin / Subadmin can delete notes
-    const canDelete = access.includes(user_type);
-
-    const { canUpdate } = useModulePermissions(
+    const { canUpdate, canDelete } = useModulePermissions(
       PERMISSION_MODULES.SUBCONTRACTORS,
     );
 
@@ -141,8 +144,6 @@ const SubcontractorNotes =
       (
         noteId,
       ) => {
-        if (!canDelete) return;
-
         Swal.fire({
           title:
             "Are you sure?",
@@ -328,7 +329,11 @@ const SubcontractorNotes =
                       </div>
 
                       {/* DELETE */}
-                      {canDelete && (
+                      {/* Admin/Subadmin, delete permission, or note owner */}
+                      {(access.includes(user_type) ||
+                        canDelete ||
+                        note?.profile?.user_id === user_id ||
+                        note?.created_by === fullName) && (
                         <button
                           className="flex items-center justify-center gap-2 px-4 py-2 rounded-2xl bg-red-50 border border-red-100 text-red-600 hover:bg-red-100 transition-all duration-300"
                           onClick={() =>

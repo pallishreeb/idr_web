@@ -378,7 +378,9 @@ to-[#4338CA]
                           </button>
 
                           {/* DELETE */}
-                          {user_type === "Admin" && (
+                          {(access.includes(user_type) ||
+                            canDeleteNote ||
+                            note.profile?.user_id === user_id) && (
                             <button
                               className="
                         w-11
