@@ -43,7 +43,8 @@ const ServiceTicketImages = ({
 }) => {
   const dispatch = useDispatch();
 
-  const { user_id } = useSelector((state) => state.user.user);
+  const { user_id, user_type } = useSelector((state) => state.user.user);
+  const { access } = useSelector((state) => state.user);
 
 const {
   canRead,
@@ -738,6 +739,7 @@ const getFileType = (fileName = "") => {
 
                             {/* DELETE */}
                             {(
+                              access.includes(user_type) ||
                               canDeleteAttachment ||
                               (canManageImages && image?.by_user_id === user_id)
                             ) && (

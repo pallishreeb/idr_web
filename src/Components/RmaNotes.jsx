@@ -40,6 +40,7 @@ const RmaNotes = ({ notes, rmaId, handleSaveNote, handleNoteChange }) => {
   const { user_type, first_name, last_name } = useSelector(
     (state) => state.user.user,
   );
+  const { access } = useSelector((state) => state.user);
 
 const {
   canAddNote,
@@ -369,7 +370,9 @@ to-[#6366F1]
                               <BiSolidEditAlt className="text-lg" />
                             </button>
 
-                            {canDeleteNote && (
+                            {(access.includes(user_type) ||
+                              canDeleteNote ||
+                              note?.created_by === fullName) && (
                               <button
                                 className="
                                     w-10

@@ -56,7 +56,8 @@ const {
   canDeleteNote,
   canChangeSubcontractorNoteStatus,
 } = useModulePermissions(PERMISSION_MODULES.SERVICE_TICKETS);
-const { user_id } = useSelector((state) => state.user.user);
+const { user_id, user_type } = useSelector((state) => state.user.user);
+const { access } = useSelector((state) => state.user);
   // =========================
   // MODAL
   // =========================
@@ -542,7 +543,8 @@ to-[#6366F1]
                           </button>
 
                           {/* DELETE */}
-                          {(canDeleteNote ||
+                          {(access.includes(user_type) ||
+                              canDeleteNote ||
                               note.profile?.user_id === user_id) && (
                             <button
                               className="
